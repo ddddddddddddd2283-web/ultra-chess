@@ -1,9 +1,22 @@
 // ULTRA CHESS — сервер комнат. Только встроенные модули Node.js, зависимости не нужны.
 const http = require('http'), fs = require('fs'), path = require('path');
 const PORT = process.env.PORT || 3000;
-const INDEX = path.join(__dirname, 'public', 'index.html');
+const PUB = path.join(__dirname, 'public');
+const INDEX = path.join(PUB, 'index.html');
 const rooms = new Map(); // имя комнаты -> Map(id -> {res, n, t})
 const OKROOM = /^[a-z0-9-]{1,24}$/, OKID = /^[a-f0-9]{16}$/;
+const MIME = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+// Отдаёт любой файл из public/ (например googleXXXX.html для подтверждения в Google Search Console).
+function serveStatic(reqPath, res) {
+  const safe = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, '');
+  const full = path.join(PUB, safe);
+  if (!full.startsWith(PUB)) { res.writeHead(400); return res.end('bad path'); }
+  fs.readFile(full, (e, b) => {
+    if (e) { res.writeHead(404); return res.end('not found'); }
+    const type = MIME[path.extname(full).toLowerCase()] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': type }); res.end(b);
+  });
+}
 
 function send(res, ev, data) { res.write('event: ' + ev + '\ndata: ' + JSON.stringify(data) + '\n\n'); }
 function announce(room) {
@@ -47,12 +60,7 @@ http.createServer((req, res) => {
     return;
   }
   if (req.method === 'GET' && u.pathname === '/healthz') { res.writeHead(200); return res.end('ok'); }
-  if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/index.html')) {
-    fs.readFile(INDEX, (e, b) => {
-      if (e) { res.writeHead(500); return res.end('index.html not found'); }
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end(b);
-    });
-    return;
-  }
+  if (req.method === 'GET' && u.pathname === '/') { return serveStatic('index.html', res); }
+  if (req.method === 'GET' && /^\/[a-zA-Z0-9_.-]+$/.test(u.pathname)) { return serveStatic(u.pathname.slice(1), res); }
   res.writeHead(404); res.end('not found');
 }).listen(PORT, () => console.log('ULTRA CHESS: http://localhost:' + PORT));
