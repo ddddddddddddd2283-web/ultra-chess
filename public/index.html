@@ -45,36 +45,51 @@ button.pri{background:var(--pr);border-color:var(--pr);font-weight:600}button.pr
 #modal h2{font-size:26px}.good{color:var(--ok)}.bad{color:var(--bad)}
 .tag{display:inline-block;padding:2px 8px;border-radius:99px;background:#2a2342;margin:2px;font-size:12px}
 .hl{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.hero{background:linear-gradient(135deg,#2a1a55,#171325 70%);border:1px solid var(--ln);border-radius:18px;padding:20px;margin-bottom:16px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.htitle{font:800 26px/1.1 system-ui,sans-serif;letter-spacing:.04em;background:linear-gradient(90deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hsub{color:var(--mu);margin-top:6px;font-size:14px}
+.hstats{display:flex;gap:8px;flex-wrap:wrap}
+.badge{background:#0f0b1c;border:1px solid var(--ln);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mu);white-space:nowrap}
+.badge b{color:var(--tx)}
+.cta{margin-top:18px;width:100%;padding:16px;font-size:18px;border-radius:14px;background:linear-gradient(90deg,#8b5cf6,#c4b5fd);border:none;color:#140d28;font-weight:800;letter-spacing:.02em;box-shadow:0 12px 30px -6px #8b5cf699}
+.cta:hover{filter:brightness(1.06);border:none}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button.on{background:var(--pr);border-color:var(--pr);font-weight:600}
 @supports(height:100dvh){.board{width:min(94vw,calc(100dvh - 190px),560px)}}</style></head><body>
 <header><div class="logo" onclick="go('menu')">♞ ULTRA CHESS</div><div class="elo">ELO <b id="hElo">1200</b></div></header>
 <main>
-<section class="scr on" id="menu"><h2>Главное меню</h2><div class="grid">
-<div class="card" onclick="go('sOnline')"><b>ОНЛАЙН</b><span>Поиск соперника, комната, код</span></div>
-<div class="card" onclick="go('sLocal')"><b>ИГРА С ДРУГОМ</b><span>Вдвоём на одном экране</span></div>
-<div class="card" onclick="go('sAI')"><b>ПРОТИВ ИИ</b><span>6 уровней сложности</span></div>
-<div class="card" onclick="startTrain()"><b>ТРЕНИРОВКА</b><span>Свободная игра с отменой ходов</span></div>
-<div class="card" onclick="go('sPuz')"><b>ЗАДАЧИ</b><span>Найдите мат в один ход</span></div>
-<div class="card" onclick="openAn()"><b>АНАЛИЗ</b><span>Разбор партий и график</span></div>
-<div class="card" onclick="go('sProf')"><b>ПРОФИЛЬ</b><span>Рейтинг, награды, оформление</span></div>
-<div class="card" onclick="go('sRate')"><b>РЕЙТИНГ</b><span>История партий и динамика ELO</span></div></div></section>
+<section class="scr on" id="menu">
+<div class="hero"><div class="hero-top"><div><div class="htitle">♞ ULTRA CHESS</div><div class="hsub">Играйте онлайн, против ИИ или с другом — и тренируйтесь между партиями</div></div>
+<div class="hstats"><span class="badge">ELO <b id="hElo2">1200</b></span><span class="badge">Партий <b id="hRec">0-0-0</b></span></div></div>
+<button class="cta" onclick="go('sPlay')">▶ Играть</button></div>
+<div class="grid">
+<div class="card" onclick="go('sTrain')"><b>🎯 ТРЕНИРОВКА</b><span>Свободная игра, тактика, эндшпиль</span></div>
+<div class="card" onclick="openAn()"><b>📊 АНАЛИЗ</b><span>Разбор партий и график</span></div>
+<div class="card" onclick="go('sProf')"><b>👤 ПРОФИЛЬ</b><span>Рейтинг, награды, оформление</span></div>
+<div class="card" onclick="go('sRate')"><b>📈 РЕЙТИНГ</b><span>История партий и динамика ELO</span></div></div></section>
 
-<section class="scr" id="sOnline"><div class="box"><h2>Онлайн 1 на 1</h2><label>Контроль времени</label><select class="tc" id="tcO"></select>
-<div class="row" style="margin-top:14px"><button class="pri" onclick="quick()">Быстрый поиск</button><button onclick="createRoom()">Создать комнату</button></div>
+<section class="scr" id="sPlay"><h2>Играть</h2>
+<div class="box"><h2 style="margin-top:0">⚡ Онлайн 1 на 1</h2><label>Контроль времени</label><select class="tc" id="tcO"></select>
+<div class="row" style="margin-top:14px"><button class="pri" id="bQuick" onclick="quick()">Быстрый поиск соперника</button><button onclick="createRoom()">Создать комнату для друга</button></div>
+<p id="onMsg" style="color:#c4b5fd"></p>
 <label>Подключиться по коду</label><div class="row"><input id="code" maxlength="5" placeholder="КОД" style="width:110px;text-transform:uppercase"><button onclick="joinRoom()">Войти</button></div>
-<p id="onMsg" style="color:#c4b5fd"></p><p style="color:var(--mu);font-size:13px">Как играть с другом: 1) нажмите «Создать комнату»; 2) отправьте другу ссылку на эту страницу и код; 3) друг открывает ссылку, вводит код и нажимает «Войти». «Быстрый поиск» находит случайного соперника с тем же контролем времени.</p></div></section>
-
-<section class="scr" id="sLocal"><div class="box"><h2>Игра с другом</h2><label>Контроль времени</label><select class="tc" id="tcL"></select><br><br><button class="pri" onclick="startLocal()">Начать</button></div></section>
-
-<section class="scr" id="sAI"><div class="box"><h2>Против компьютера</h2><label>Уровень</label><select id="lv"></select>
+<p style="color:var(--mu);font-size:13px">Как играть с другом: 1) нажмите «Создать комнату»; 2) отправьте другу ссылку на эту страницу и код; 3) друг открывает ссылку, вводит код и нажимает «Войти». «Быстрый поиск» сам находит случайного соперника с тем же контролем времени — подождите немного, пока кто-то ещё не нажмёт эту же кнопку.</p></div>
+<div class="box"><h2 style="margin-top:0">🤖 Против компьютера</h2><label>Уровень</label><select id="lv"></select>
 <label>Цвет</label><select id="col"><option value="w">Белые</option><option value="b">Чёрные</option><option value="r">Случайно</option></select>
-<label>Контроль времени</label><select class="tc" id="tcA"></select><br><br><button class="pri" onclick="startAI()">Играть</button></div></section>
+<label>Контроль времени</label><select class="tc" id="tcA"></select><br><br><button class="pri" onclick="startAI()">Играть с ИИ</button></div>
+<div class="box"><h2 style="margin-top:0">👥 С другом на одном экране</h2><label>Контроль времени</label><select class="tc" id="tcL"></select><br><br><button class="pri" onclick="startLocal()">Начать</button></div></section>
 
-<section class="scr" id="sPuz"><div class="box"><h2>Задачи: мат в один ход</h2><div class="row" id="pzl"></div></div></section>
+<section class="scr" id="sTrain"><h2>Тренировка</h2>
+<div class="tabs"><button class="on" id="tbFree" onclick="trainTab('free')">Свободная игра</button><button id="tbTac" onclick="trainTab('tac')">Тактика</button><button id="tbEnd" onclick="trainTab('end')">Эндшпиль</button></div>
+<div class="box" id="trFree"><p style="color:var(--mu)">Играйте без ограничения времени за обе стороны. Ходы можно отменять, а во время партии доступна подсказка лучшего хода.</p><button class="pri" onclick="startTrain()">Начать свободную игру</button></div>
+<div class="box" id="trTac" style="display:none"><h2 style="margin-top:0">Найдите мат в один ход</h2><p id="tacSt" style="color:var(--mu)"></p><div class="row" id="pzl"></div></div>
+<div class="box" id="trEnd" style="display:none"><h2 style="margin-top:0">Техника типовых окончаний</h2><p style="color:var(--mu)">Разыграйте позицию за обе стороны в свободном режиме, чтобы отработать технику.</p><div class="row" id="endl"></div></div></section>
 
 <section class="scr" id="game"><div class="gw"><div><div class="board" id="board"></div></div>
 <div class="side"><div class="bar"><span id="nOpp">Соперник</span><span class="clk" id="cOpp"></span></div>
 <div id="st"></div><div id="mv"></div><div id="dr"></div>
-<div class="row"><button id="bRes" onclick="resign()">Сдаться</button><button id="bDraw" onclick="offerDraw()">Ничья</button><button id="bUndo" onclick="undo()">Отмена</button><button onclick="G.flip=!G.flip;render()">⟲</button></div>
+<div class="row"><button id="bRes" onclick="resign()">Сдаться</button><button id="bDraw" onclick="offerDraw()">Ничья</button><button id="bUndo" onclick="undo()">Отмена</button><button id="bHint" onclick="hint()">Подсказка</button><button onclick="G.flip=!G.flip;render()">⟲</button></div>
 <div class="bar"><span id="nMe">Вы</span><span class="clk" id="cMe"></span></div>
 <div id="chat"><div id="msgs"></div><div class="row" style="margin-top:4px"><input id="ci" maxlength="200" style="flex:1" placeholder="Чат"><button onclick="sendChat()">→</button></div></div></div></div></section>
 
@@ -101,13 +116,18 @@ const LV=[{n:'Новичок',d:0,e:500},{n:'Любитель',d:1,e:900},{n:'С
 const TCS=['1+0','3+0','3+2','5+0','10+0','15+10','inf'];
 document.querySelectorAll('.tc').forEach(s=>s.innerHTML=TCS.map(t=>`<option value="${t}"${t==='5+0'?' selected':''}>${t==='inf'?'Без времени':t}</option>`).join(''));
 $('lv').innerHTML=LV.map((l,i)=>`<option value="${i}"${i==2?' selected':''}>${l.n} (~${l.e})</option>`).join('');
-const PZ=[['6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1','Ладейный мат'],['r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4','Детский мат'],['6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1','Мат по последней горизонтали'],['6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1','Мат конём'],['k7/8/1K6/8/8/8/8/7R w - - 0 1','Король и ладья']];
-$('pzl').innerHTML=PZ.map((p,i)=>`<button onclick="startPuz(${i})" id="pz${i}">${i+1}. ${p[1]}</button>`).join('');
+const PZ=[['6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1','Ладейный мат'],['r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4','Детский мат'],['6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1','Мат по последней горизонтали'],['6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1','Мат конём'],['k7/8/1K6/8/8/8/8/7R w - - 0 1','Король и ладья'],['6rk/6pp/3N4/8/8/8/8/6K1 w - - 0 1','Мат конём в углу'],['7k/Q7/6K1/8/8/8/8/8 w - - 0 1','Мат ферзём при поддержке короля'],['7k/1R6/8/8/R7/8/8/4K3 w - - 0 1','Мат двумя ладьями'],['k7/1P6/8/8/8/8/8/1R2K3 w - - 0 1','Мат через превращение пешки']];
+function tacCount(){return S.pz.length+' из '+PZ.length}
+$('pzl').innerHTML=PZ.map((p,i)=>`<button onclick="startPuz(${i})" id="pz${i}">${i+1}. ${p[1]}${S.pz.includes(i)?' ✓':''}</button>`).join('');
+$('tacSt').textContent='Решено: '+tacCount();
+const EG=[['8/8/8/8/3k4/8/8/3QK3 w - - 0 1','Король и ферзь против короля'],['8/8/8/8/3k4/8/8/3RK3 w - - 0 1','Король и ладья против короля'],['8/8/8/8/3k4/8/8/2B1KB2 w - - 0 1','Два слона против короля'],['8/8/8/3k4/8/3P4/3K4/8 w - - 0 1','Пешечный эндшпиль: оппозиция'],['8/8/8/8/8/1k6/1p6/1K4Q1 w - - 0 1','Ферзь против пешки на седьмой']];
+$('endl').innerHTML=EG.map((e,i)=>`<button onclick="startTrain('${e[0]}')">${i+1}. ${e[1]}</button>`).join('');
+function trainTab(k){['free','tac','end'].forEach(t=>{$('tr'+(t==='free'?'Free':t==='tac'?'Tac':'End')).style.display=t===k?'':'none';$('tb'+(t==='free'?'Free':t==='tac'?'Tac':'End')).classList.toggle('on',t===k)})}
 // sound
 let AC;function beep(f,d=.08,t='sine',v=.08){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(1e-4,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
 const snd={move:()=>beep(320,.07,'triangle'),cap:()=>beep(180,.1,'square',.06),chk:()=>beep(660,.12,'sawtooth',.05),win:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*140)),lose:()=>[300,240,180].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle'),i*160))};
 function go(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='sProf')prof();if(id==='sRate')rate();hdr()}
-function hdr(){$('hElo').textContent=S.elo}
+function hdr(){$('hElo').textContent=S.elo;if($('hElo2'))$('hElo2').textContent=S.elo;if($('hRec'))$('hRec').textContent=S.w+'-'+S.l+'-'+S.d}
 // board
 function boardHTML(g,flip,sel,last){const bd=g.board(),ck=g.in_check()?g.turn():null;let lg=sel?g.moves({square:sel,verbose:true}).map(m=>m.to):[],h='';
 for(let i=0;i<64;i++){const r=flip?7-(i>>3):i>>3,c=flip?7-(i&7):i&7,sq='abcdefgh'[c]+(8-r),p=bd[r][c];let cl='sq '+((r+c)%2?'d':'l');
@@ -117,7 +137,7 @@ let G=null,OR=null,TM=null;
 const tcp=t=>t==='inf'?null:t.split('+').map(Number);
 function newGame(o){clearInterval(TM);const t=tcp(o.tc);G=Object.assign({game:new Chess(o.fen),sel:null,last:null,over:false,flip:o.my==='b',timed:!!t,clk:{w:t?t[0]*6e4:0,b:t?t[0]*6e4:0},inc:t?t[1]*1e3:0,oppName:'Соперник',oppElo:1200},o);
 $('modal').classList.remove('on');$('dr').innerHTML='';$('msgs').textContent='';$('chat').style.display=o.mode==='online'?'block':'none';
-$('bRes').style.display=['ai','online','local'].includes(o.mode)?'':'none';$('bDraw').style.display=['ai','online','local'].includes(o.mode)?'':'none';$('bUndo').style.display=o.mode==='train'?'':'none';
+$('bRes').style.display=['ai','online','local'].includes(o.mode)?'':'none';$('bDraw').style.display=['ai','online','local'].includes(o.mode)?'':'none';$('bUndo').style.display=o.mode==='train'?'':'none';$('bHint').style.display=o.mode==='train'?'':'none';
 $('nOpp').textContent=o.mode==='ai'?LV[o.level].n:o.mode==='local'?'Чёрные':o.oppName;$('nMe').textContent=o.mode==='local'?'Белые':S.name;
 let lt=Date.now();TM=setInterval(()=>{const n=Date.now(),dt=n-lt;lt=n;if(!G||G.over||!G.timed||G.game.history().length<1)return;const t=G.game.turn();G.clk[t]-=dt;if(G.clk[t]<=0){G.clk[t]=0;end(t==='w'?'b':'w','Время вышло')}clocks()},200);
 go('game');render();if(o.mode==='ai'&&G.game.turn()!==o.my)setTimeout(aiMove,400)}
@@ -134,7 +154,7 @@ const p=g.get(sq);G.sel=p&&p.color===g.turn()&&(!['ai','online'].includes(G.mode
 function play(m,remote,tc){const g=G.game,mover=g.turn(),mv=g.move(m);if(!mv)return false;G.sel=null;G.last=[mv.from,mv.to];
 if(G.timed&&g.history().length>1){if(remote){if(tc!=null)G.clk[mover]=tc}else G.clk[mover]+=G.inc}
 if(G.mode==='online'&&!remote)OR.room.emit('mv',{m:{from:mv.from,to:mv.to,promotion:mv.promotion},t:G.clk[mover]});
-if(G.mode==='puzzle'){if(g.in_checkmate()){snd.win();G.over=true;render();$('st').innerHTML='<span class="good">Верно! Это мат.</span>';if(!S.pz.includes(G.pi)){S.pz.push(G.pi);save()}$('pz'+G.pi).textContent+=' ✓'}else{g.undo();G.last=null;render();$('st').innerHTML='<span class="bad">Это не мат. Попробуйте ещё.</span>'}return true}
+if(G.mode==='puzzle'){if(g.in_checkmate()){snd.win();G.over=true;render();$('st').innerHTML='<span class="good">Верно! Это мат.</span>';if(!S.pz.includes(G.pi)){S.pz.push(G.pi);save()}$('pz'+G.pi).textContent+=' ✓';if($('tacSt'))$('tacSt').textContent='Решено: '+tacCount()}else{g.undo();G.last=null;render();$('st').innerHTML='<span class="bad">Это не мат. Попробуйте ещё.</span>'}return true}
 g.in_check()?snd.chk():mv.captured?snd.cap():snd.move();render();
 if(!checkEnd()&&G.mode==='ai'&&g.turn()!==G.my)setTimeout(aiMove,300);return true}
 function checkEnd(){const g=G.game;if(g.in_checkmate()){end(g.turn()==='w'?'b':'w','Мат');return true}if(g.in_stalemate()){end(null,'Пат');return true}
@@ -165,7 +185,8 @@ else{const r=best(g,L.d,L.ms||800);m=r.move;if(L.d===1){const t=r.sc.filter(x=>x
 play({from:m.from,to:m.to,promotion:'q'})},40)}
 // starts
 function startLocal(){newGame({mode:'local',my:'w',tc:$('tcL').value})}
-function startTrain(){newGame({mode:'train',my:'w',tc:'inf'})}
+function startTrain(fen){newGame({mode:'train',my:'w',tc:'inf',fen})}
+function hint(){if(!G||G.mode!=='train'||G.over)return;$('st').textContent='Думаю…';setTimeout(()=>{if(!G||G.mode!=='train'||G.over)return;const g=G.game,r=best(g,3,900);if(!r||!r.move)return;const mv=g.move(r.move);const san=mv?mv.san:null;if(mv)g.undo();$('st').innerHTML=san?'Подсказка: <b>'+san+'</b>':'Подсказка недоступна';},30)}
 function startAI(){let c=$('col').value;if(c==='r')c=Math.random()<.5?'w':'b';const l=+$('lv').value;newGame({mode:'ai',my:c,level:l,tc:$('tcA').value,oppElo:LV[l].e})}
 function startPuz(i){newGame({mode:'puzzle',my:'w',tc:'inf',fen:PZ[i][0],pi:i})}
 // online
