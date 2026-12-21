@@ -1,9 +1,9 @@
 {
-  "name": "ultra-chess-online",
-  "version": "1.0.0",
+  "name": "ultra-chess",
+  "version": "2.0.0",
   "private": true,
-  "description": "ULTRA CHESS: игра и сервер комнат для онлайн-партий",
+  "description": "ULTRA CHESS: аккаунты, онлайн-партии, панель управления",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" }
+  "engines": { "node": ">=22.5" }
 }
