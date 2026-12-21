@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULTRA CHESS — панель управления</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0912;--pn:#15111f;--pn2:#1c1730;--ln:#2a2342;--ac:#8b5cf6;--ac2:#c4b5fd;--tx:#ece8f8;--mu:#9f98b8;--bad:#f87171;--good:#34d399;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;min-height:100vh}
+aside{width:220px;background:#0f0b1a;border-right:1px solid var(--ln);padding:18px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-weight:800;letter-spacing:.05em;color:var(--ac2);padding:4px 10px 16px;font-size:15px}
+.ni{background:none;border:0;color:var(--mu);text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;font:500 14px system-ui}
+.ni:hover{background:var(--pn2);color:var(--tx)}
+.ni.on{background:linear-gradient(90deg,#3b2a6e,#241a44);color:#fff}
+.ni.hide{display:none}
+main{flex:1;padding:26px 30px;min-width:0}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mu);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:18px}
+.stat b{display:block;font-size:30px;margin-top:6px;color:#fff}
+.stat span{color:var(--mu);font-size:13px}
+.panel{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:18px;margin-bottom:18px}
+.panel h2{font-size:16px;margin:0 0 12px}
+input,select{background:#0c0916;border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:9px 11px;font:inherit}
+input:focus{outline:2px solid var(--ac)}
+button.b{background:var(--pn2);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:8px 13px;cursor:pointer;font:500 13px system-ui}
+button.b:hover{border-color:var(--ac)}
+button.pri{background:linear-gradient(90deg,#8b5cf6,#c4b5fd);color:#140d28;border:0;font-weight:700}
+button.dng{border-color:#5b2630;color:#fca5a5}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr.row:hover td{background:#1a1530;cursor:pointer}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#241d3d;color:var(--ac2)}
+.tag.dev{background:#3a2a0b;color:var(--warn)}.tag.mod{background:#0f2e2a;color:var(--good)}
+.tag.ban{background:#3b1518;color:var(--bad)}
+.muted{color:var(--mu)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:50;padding:20px}
+.modal.on{display:grid}
+.mbox{background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.form{display:grid;gap:10px;margin-top:12px}
+.form label{color:var(--mu);font-size:12px}
+.err{color:var(--bad);min-height:20px;margin-top:8px}
+.ok{color:var(--good)}
+.empty{color:var(--mu);padding:14px 0}
+@media (max-width:760px){body{display:block}aside{width:auto;height:auto;position:static;flex-direction:row;overflow:auto}.brand{display:none}main{padding:16px}}
+</style></head><body>
+<aside>
+ <div class="brand">♞ ПАНЕЛЬ</div>
+ <button class="ni on" data-s="home">Главная</button>
+ <button class="ni" data-s="players">Игроки</button>
+ <button class="ni" data-s="bans">Блокировки</button>
+ <button class="ni" data-s="mods" id="nMods">Модераторы</button>
+ <button class="ni" data-s="log">История действий</button>
+ <button class="ni" data-s="settings">Настройки</button>
+</aside>
+<main>
+ <section id="home"><h1>Главная</h1><div class="sub">Состояние игры и аккаунтов</div><div class="grid" id="stats"></div></section>
+ <section id="players" hidden><h1>Игроки</h1><div class="sub">Поиск по нику, профиль, бан и разбан</div>
+  <div class="bar"><input id="q" placeholder="Поиск по нику" style="flex:1;min-width:200px"><button class="b" onclick="loadUsers()">Найти</button></div>
+  <div class="panel" style="padding:6px 10px"><table><thead><tr><th>Ник</th><th>Роль</th><th>Регистрация</th><th>Был в сети</th><th>Статус</th></tr></thead><tbody id="ul"></tbody></table></div>
+ </section>
+ <section id="bans" hidden><h1>Блокировки</h1><div class="sub">Заблокированные игроки и жалобы</div>
+  <div class="panel"><h2>Активные блокировки</h2><table><thead><tr><th>Ник</th><th>Срок</th><th>Причина</th><th></th></tr></thead><tbody id="bl"></tbody></table></div>
+  <div class="panel"><h2>Открытые жалобы</h2><table><thead><tr><th>Жалоба на</th><th>От кого</th><th>Причина</th><th></th></tr></thead><tbody id="rl"></tbody></table></div>
+ </section>
+ <section id="mods" hidden><h1>Модераторы</h1><div class="sub">Назначать и снимать роли может только разработчик</div>
+  <div class="panel" id="modForm"><h2>Назначить модератора</h2><div class="bar"><input id="mNick" placeholder="Ник игрока"><button class="b pri" onclick="setRole('moderator')">Назначить</button></div><div class="err" id="mErr"></div></div>
+  <div class="panel" style="padding:6px 10px"><table><thead><tr><th>Ник</th><th>Роль</th><th></th></tr></thead><tbody id="ml"></tbody></table></div>
+ </section>
+ <section id="log" hidden><h1>История действий</h1><div class="sub">Все административные действия</div>
+  <div class="panel" style="padding:6px 10px"><table><thead><tr><th>Время</th><th>Кто</th><th>Действие</th><th>Над кем</th><th>Детали</th></tr></thead><tbody id="lg"></tbody></table></div>
+ </section>
+ <section id="settings" hidden><h1>Настройки</h1><div class="sub">Ваш аккаунт</div>
+  <div class="panel"><h2>Смена пароля</h2><div class="form">
+   <div><label>Текущий пароль</label><input id="po" type="password" style="width:100%"></div>
+   <div><label>Новый пароль (минимум 8 символов)</label><input id="pn" type="password" style="width:100%"></div>
+   <div><button class="b pri" onclick="changePw()">Сохранить пароль</button></div><div class="err" id="pErr"></div></div></div>
+  <div class="panel"><h2>Сессия</h2><button class="b dng" onclick="logout()">Выйти из аккаунта</button></div>
+ </section>
+</main>
+
+<div class="modal" id="mod"><div class="mbox" id="mb"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PERM=9999999999999;
+const when=t=>t?new Date(t).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}):'—';
+const ROLE={developer:'<span class="tag dev">Разработчик</span>',moderator:'<span class="tag mod">Модератор</span>',player:'<span class="tag">Игрок</span>'};
+let ME=null;
+async function api(url,opt){const r=await fetch(url,Object.assign({headers:{'Content-Type':'application/json'}},opt||{}));if(r.status===401){location.href='/login';throw 0}let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Ошибка '+r.status);return j}
+const post=(url,body)=>api(url,{method:'POST',body:JSON.stringify(body)});
+function show(s){document.querySelectorAll('main section').forEach(x=>x.hidden=x.id!==s);document.querySelectorAll('.ni').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ if(s==='home')loadStats();if(s==='players')loadUsers();if(s==='bans')loadBans();if(s==='mods')loadMods();if(s==='log')loadLog()}
+document.querySelectorAll('.ni').forEach(b=>b.onclick=()=>show(b.dataset.s));
+function banStatus(u){if(!u.banned_until||u.banned_until<=Date.now())return '<span class="tag ok">активен</span>';return u.banned_until===PERM?'<span class="tag ban">бан навсегда</span>':'<span class="tag ban">бан до '+when(u.banned_until)+'</span>'}
+
+async function loadStats(){const s=await api('/api/admin/stats');
+ $('stats').innerHTML=[['Всего игроков',s.total],['Онлайн сейчас',s.online],['Заблокировано',s.banned],['Персонал',s.staff],['Открытые жалобы',s.reports]].map(([t,v])=>`<div class="stat"><span>${t}</span><b>${v}</b></div>`).join('');
+ $('nMods').classList.toggle('hide',s.role!=='developer')}
+
+async function loadUsers(){const rows=await api('/api/admin/users?q='+encodeURIComponent($('q').value.trim()));
+ $('ul').innerHTML=rows.length?rows.map(u=>`<tr class="row" onclick="openUser(${u.id})"><td><b>${esc(u.nick)}</b></td><td>${ROLE[u.role]||esc(u.role)}</td><td>${when(u.created)}</td><td>${when(u.last_seen)}</td><td>${banStatus(u)}</td></tr>`).join(''):'<tr><td colspan=5 class="empty">Никого не нашлось</td></tr>'}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')loadUsers()});
+
+function close_(){$('mod').classList.remove('on')}
+$('mod').onclick=e=>{if(e.target.id==='mod')close_()};
+async function openUser(id){const d=await api('/api/admin/user?id='+id);const u=d.user;const isDev=ME.role==='developer';
+ const canBan=u.role!=='developer'&&u.id!==ME.id;
+ $('mb').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${esc(u.nick)}</h2>${ROLE[u.role]||''}</div>
+ <p class="muted" style="margin:8px 0">Регистрация: ${when(u.created)} · был в сети: ${when(u.last_seen)}<br>Статус: ${banStatus(u)}${u.ban_reason?'<br>Причина: '+esc(u.ban_reason):''}</p>
+ ${canBan?`<div class="panel" style="margin:12px 0"><h2>Бан</h2><div class="form">
+   <div><label>Причина (обязательна)</label><input id="br" style="width:100%" maxlength="200"></div>
+   <div><label>Тип и срок</label><select id="bk" style="width:100%"><option value="temp">Временный</option>${isDev?'<option value="perm">Постоянный</option>':''}</select></div>
+   <div><label>Часов (для временного)</label><input id="bh" type="number" min="1" max="${isDev?8760:720}" value="24" style="width:100%"></div>
+   <div class="bar"><button class="b dng" onclick="doBan(${u.id})">Заблокировать</button>${u.banned_until?`<button class="b" onclick="doUnban(${u.id})">Разблокировать</button>`:''}</div>
+   <div class="err" id="bErr"></div></div></div>`:(u.banned_until?`<div class="bar"><button class="b" onclick="doUnban(${u.id})">Разблокировать</button></div>`:'')}
+ <h2 style="font-size:15px">Жалобы</h2>${d.reports.length?d.reports.map(r=>`<div class="muted">${when(r.ts)} · от ${esc(r.from_nick)}: ${esc(r.reason)} (${esc(r.status)})</div>`).join(''):'<div class="muted">Жалоб нет</div>'}
+ <h2 style="font-size:15px;margin-top:14px">Последние действия</h2>${d.log.length?d.log.map(l=>`<div class="muted">${when(l.ts)} · ${esc(l.actor)}: ${esc(l.action)} ${esc(l.details)}</div>`).join(''):'<div class="muted">Записей нет</div>'}
+ <div class="bar" style="margin-top:16px"><button class="b" onclick="close_()">Закрыть</button></div>`;
+ $('mod').classList.add('on')}
+async function doBan(id){try{await post('/api/admin/ban',{id,kind:$('bk').value,hours:$('bh').value,reason:$('br').value});openUser(id);loadUsers()}catch(e){$('bErr').textContent=e.message}}
+async function doUnban(id){try{await post('/api/admin/unban',{id});openUser(id);loadUsers()}catch(e){alert(e.message)}}
+
+async function loadBans(){const rows=await api('/api/admin/bans');
+ $('bl').innerHTML=rows.length?rows.map(u=>`<tr><td><b>${esc(u.nick)}</b></td><td>${u.banned_until===PERM?'навсегда':'до '+when(u.banned_until)}</td><td>${esc(u.ban_reason)}</td><td><button class="b" onclick="unbanRow(${u.id})">Разбан</button></td></tr>`).join(''):'<tr><td colspan=4 class="empty">Заблокированных нет</td></tr>';
+ const rep=await api('/api/admin/reports');
+ $('rl').innerHTML=rep.length?rep.map(r=>`<tr><td><b>${esc(r.target_nick)}</b></td><td>${esc(r.from_nick)}</td><td>${esc(r.reason)}</td><td><button class="b" onclick="resolve(${r.id},'ban')">Бан 24 ч</button> <button class="b" onclick="resolve(${r.id},'dismiss')">Отклонить</button></td></tr>`).join(''):'<tr><td colspan=4 class="empty">Открытых жалоб нет</td></tr>'}
+async function unbanRow(id){try{await post('/api/admin/unban',{id});loadBans()}catch(e){alert(e.message)}}
+async function resolve(id,action){try{await post('/api/admin/report',{id,action,hours:24});loadBans()}catch(e){alert(e.message)}}
+
+async function loadMods(){const rows=await api('/api/admin/mods');
+ $('ml').innerHTML=rows.map(u=>`<tr><td><b>${esc(u.nick)}</b></td><td>${ROLE[u.role]||''}</td><td>${u.role==='moderator'?`<button class="b dng" onclick="revoke('${esc(u.nick)}')">Снять роль</button>`:''}</td></tr>`).join('')}
+async function setRole(role){$('mErr').textContent='';try{await post('/api/admin/role',{nick:$('mNick').value.trim(),role});$('mNick').value='';loadMods()}catch(e){$('mErr').textContent=e.message}}
+async function revoke(nick){try{await post('/api/admin/role',{nick,role:'player'});loadMods()}catch(e){alert(e.message)}}
+
+async function loadLog(){const rows=await api('/api/admin/log');
+ $('lg').innerHTML=rows.length?rows.map(l=>`<tr><td>${when(l.ts)}</td><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.target)}</td><td class="muted">${esc(l.details)}</td></tr>`).join(''):'<tr><td colspan=5 class="empty">Записей пока нет</td></tr>'}
+
+async function changePw(){$('pErr').className='err';try{await post('/api/password',{old:$('po').value,new:$('pn').value});$('pErr').className='err ok';$('pErr').textContent='Пароль сохранён';$('po').value='';$('pn').value=''}catch(e){$('pErr').textContent=e.message}}
+async function logout(){await post('/api/logout',{});location.href='/login'}
+
+(async()=>{ME=await api('/api/me');
+ if(ME.role!=='developer'){document.querySelector('[data-s="mods"]').classList.add('hide')}
+ show('home')})().catch(()=>{});
+</script>
+</body></html>
